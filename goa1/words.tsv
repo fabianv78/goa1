@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MPL-2.0
+# GOA-1's words for a screen reader (fm1-reader): the text on the screen <TAB> what to say.
+# url: https://example.com/goa1/words/
+GOA-1	goa one
+RESO	resonance
+ENV MOD	envelope mod
+FEEDBK	feedback
+PSY LFO	psy L F O

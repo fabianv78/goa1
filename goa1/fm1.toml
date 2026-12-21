@@ -1,0 +1,12 @@
+# GOA-1's build settings (fm1-base tools/build.py)
+name = "GOA1"                  # names the build's files: goa1/build/goa1.fwsc
+id_prefix = "FM-1_47"          # package identity (each firmware its own): dev FM-1_4700, releases FM-1_47XXYYZZ
+usb_manufacturer = "GOA-1"
+usb_product = "GOA-1 FM-1"
+o2 = ["dsp/goa_dsp.c"]         # the sound engine, compiled apart at -O2
+words = "words.tsv"
+# the site and firmware.json (only needed for a release build: tools/build.py goa1 --release X.Y)
+tagline = "a psychedelic acid groovebox for Goa trance"
+licence = "MPL-2.0"
+description = "A Goa trance groovebox: a 303-style acid line with accent and slide, a rolling bass, kick, hats and a ping-pong delay, sixteen grooves to save, a riser and a delay throw for live builds."
+tags = ["groovebox", "synth"]

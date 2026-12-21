@@ -1,0 +1,40 @@
+# A demo of GOA-1 (about 45 s): goa1/build/host/goa1_host goa1/tests/demo.txt goa1/build/host
+wait 600
+master 4096
+tap PLAY
+wav demo.wav
+wait 6600
+turn K1 3
+wait 830
+turn K1 3
+wait 830
+turn K1 3
+wait 830
+turn K1 3
+wait 830
+turn K3 4
+wait 3300
+tap SEQ
+wait 6600
+press REC
+wait 6600
+release REC
+tap FX
+tap SEL
+wait 1600
+tap FX
+tap SEL
+wait 3300
+press GLO
+wait 1650
+release GLO
+wait 1650
+tapkey 3
+wait 3300
+tapkey 1
+wait 3300
+tap LFO
+wait 1650
+tap LFO
+wait 3300
+wavstop
