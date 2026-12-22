@@ -3,5 +3,6 @@
   "author": "fabianv78",
   "kinds": ["groove"],
   "image": "docs/img/goa1.png",
-  "sounds": "none – all synthesised"
+  "sounds": "none – all synthesised",
+  "verify": "hub-237b04e3"
 }
