@@ -1,0 +1,22 @@
+# Builds GOA-1 from this repository on GitHub and signs the package, with The Firmware Hub's shared workflow
+# (https://github.com/zvenson/fm1-build): the hub then shows the firmware as built from source and signed.
+#   a version tag (git tag v1.2 && git push origin v1.2): builds, tests, signs and publishes the release
+#   by hand (Actions, release, Run workflow): the same with a development build, and no release
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  build:
+    # The hub trusts this workflow at its tag v1 only, so it is not pinned to a commit like the other actions here.
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1   # zizmor: ignore[unpinned-uses]
+    permissions:
+      contents: write        # the release
+      id-token: write        # the signing certificate
+      attestations: write    # the attestation
+    with:
+      build: if [ "$GITHUB_REF_TYPE" = tag ]; then goa1/release.sh "${GITHUB_REF_NAME#v}"; else goa1/release.sh; fi
+      packages: goa1/build/release/*.fwsc
+      test: goa1/tests/run.sh

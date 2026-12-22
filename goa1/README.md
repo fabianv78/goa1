@@ -79,6 +79,19 @@ both, and on macOS the toolchain runs in Docker or podman):
 Every build identifies as `FM-1_6041`. Builds from before that change identified as `FM-1_4700`; the V15 round-trip test
 on a real FM-1 was done with one of those.
 
+## Releases
+
+GitHub builds the releases from this repository and signs them, with The Firmware Hub's shared workflow
+([fm1-build](https://github.com/zvenson/fm1-build), called by `.github/workflows/release.yml`). A version tag starts it:
+
+    git tag v1.2 && git push origin v1.2
+
+It runs `goa1/release.sh` and `goa1/tests/run.sh`; when a test fails, there is no release. Don't replace the package by
+hand afterwards: its signature would no longer fit. Anyone can check a package (0.1 was built by hand and is not signed):
+
+    gh attestation verify goa1-1.2.fwsc --repo fabianv78/goa1 \
+      --signer-workflow zvenson/fm1-build/.github/workflows/build.yml
+
 ## Before you install
 
 Early reports on the FM-1 say a bad flash can leave a unit that needs recovery, so go step by step:
