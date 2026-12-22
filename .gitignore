@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 .toolchain/
 .venv/
+# M-VAVE's firmware, kept here for recovery: not ours to publish
+/FM-*.fwsc

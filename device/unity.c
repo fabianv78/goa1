@@ -466,6 +466,14 @@ static void ota_show(uint32_t step, int32_t code)
     sys_box(0, 92, 240, SYS_S, "UPDATE", C_WHITE, 1);
     if (step < 9u) {
         sys_box(0, 124, 240, SYS_S, STEP[step < 6u ? step : 0], C_HI, 1);
+#ifdef APP_UPDATE_NOTE                                  /* up to three lines: the package's loader, next, may show nothing */
+        {
+            static const char *const NOTE[] = APP_UPDATE_NOTE;
+            uint32_t i;
+            for (i = 0; i < sizeof NOTE / sizeof NOTE[0]; i++)
+                sys_box(0, 164 + (int)i * 20, 240, SYS_S, NOTE[i], C_WHITE, 1);
+        }
+#endif
         return;
     }
     sys_box(0, 124, 240, SYS_S, code == 1 ? "DRY RUN OK" : "FAILED", C_HI, 1);

@@ -80,8 +80,18 @@ def is_stock(product):
     Whether a package is safe to write is the FM-1's to check (felucca-bsp chip/ota.c), not a list of files."""
     return re.fullmatch(r"FM-1_0\d\d", product) is not None and product != "FM-1_099"
 
-EXIT = {"usage": 2, "badpkg": 2, "notfound": 3, "model": 6, "open": 6, "lost": 4, "stopped": 4, "badreq": 4,
+# the update loader of M-VAVE's own firmware (web/fm1ota.js IS_MVAVE_LOADER): "ota-FM-1_0" and two digits. It may lay the image
+# out differently, so a device found waiting in it is written only M-VAVE's own firmware. (The Open firmware's,
+# "ota-FM1C_" and a build id in hex, is no identity to parse_identity: not found, so nothing is sent to it)
+MVAVE_LOADER_RE = re.compile(r"ota-FM-1_0\d\d", re.I)
+
+EXIT = {"usage": 2, "badpkg": 2, "notfound": 3, "model": 6, "open": 6, "foreign": 6, "lost": 4, "stopped": 4, "badreq": 4,
         "noloader": 5, "noreturn": 5, "mismatch": 6}
+
+
+# after an install cut off once the loader had started: what the user sees, and that it can be finished
+UNFINISHED = (".\nUse the same package. A black screen is normal here: the FM-1 is waiting for the rest of the update, "
+              "not broken (fm1_install.py --info shows it)")
 
 
 class InstallError(Exception):
@@ -481,7 +491,8 @@ class Updater:
         ota = self.wait_for(lambda i: i.loader, DELAY["wait_loader"])
         if not ota:
             raise InstallError("noloader", "the update loader did not appear. Replug the USB cable and "
-                                           "run the install again: the FM-1 stays in update mode until it is done")
+                                           "run the install again: the FM-1 stays in update mode until it is done"
+                                           + UNFINISHED)
         return ota
 
     def fast_hello(self, link):
@@ -534,7 +545,8 @@ class Updater:
         if not finished:
             raise InstallError("lost" if lost else "stopped",
                                f"the loader {'was disconnected' if lost else 'stopped answering'} after "
-                               f"{served} requests. Replug the USB cable and run the install again to finish")
+                               f"{served} requests. Replug the USB cable and run the install again to finish"
+                               + UNFINISHED)
         step("write", 100)
 
     def verify(self, product, step):
@@ -576,12 +588,21 @@ class Updater:
             raise InstallError("stopped", f"{dev.id.text} refused the package ({ack.hex() if ack else 'no reply'}); "
                                           "nothing was written")
 
+    def refuse_foreign(self, dev, product):
+        """a device waiting in the loader of M-VAVE's firmware takes only M-VAVE's firmware (as web/fm1ota.js resume)"""
+        if MVAVE_LOADER_RE.fullmatch(dev.id.text) and not is_stock(product):
+            dev.link.close()
+            raise InstallError("foreign", f"the FM-1 is in the update mode of M-VAVE's own firmware ({dev.id.text}) and "
+                                          f"this package ({product}) is not M-VAVE's: nothing was written. Finish with "
+                                          "M-VAVE's own package first (the .fwsc whose install was cut off)")
+
     def install(self, dev, image, product, step=lambda *a: None, digest=None, classic=False):
         """running firmware -> loader -> new firmware; dev from find(). A device already in
         update mode only needs the write."""
         if model_of(dev.id.text) != model_of(product) and not dev.id.open:
             dev.link.close()
             raise InstallError("model", f"the device is {dev.id.text}, the package is for {product}")
+        self.refuse_foreign(dev, product)
         if dev.id.open:
             self.arm(dev, image, product, digest)
         ota = dev if dev.id.loader else self.check(dev, image, step)
@@ -658,6 +679,7 @@ def run(a, backend, out, ask):
     dev = up.find()
     if not dev:
         raise not_found(up)
+    up.refuse_foreign(dev, product)
     print(f"device:  {dev.id.text}  ({dev.name})" + ("  in update mode: the write will be finished" if dev.id.loader else ""),
           file=out)
     if not a.yes and not ask("Install? Do not unplug the FM-1 while writing. [y/N] "):

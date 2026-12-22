@@ -8,9 +8,9 @@ and key changes.
 Built on [fm1-base](https://github.com/charlesvestal/fm1-base), which runs on
 [felucca-bsp](https://github.com/hugelton/felucca-bsp). MPL-2.0.
 
-> **Status: untested on hardware.** GOA-1 builds and passes its tests in fm1-base's host simulator, where the sound
-> and screen were checked. It has **not** been compiled with the JieLi toolchain or run on an FM-1 yet. See
-> [Before you install](#before-you-install).
+> **Status: early.** GOA-1 passes its tests in fm1-base's host simulator, where the sound and screen were checked. It
+> has had little testing on real units so far. Read [Before you install](#before-you-install) and
+> [Going back to the stock firmware](#going-back-to-the-stock-firmware) first.
 
 ## Controls
 
@@ -81,8 +81,8 @@ both, and on macOS the toolchain runs in Docker or podman):
 Early reports on the FM-1 say a bad flash can leave a unit that needs recovery, so go step by step:
 
 1. Update the FM-1 to M-VAVE's stock **V15** firmware first, if it runs something older.
-2. Do a test run of the install path with felucca-bsp's safe `hwtest` firmware, or with fm1-base's `template`. Make
-   sure you can get back to stock with felucca-bsp's `tools/fm1_rescue.sh` (macOS) before trying new code.
+2. Have M-VAVE's own firmware package (`.fwsc`) saved on your computer **before** you install GOA-1. It is what takes
+   you back, and what finishes an update that was cut off.
 3. Install GOA-1 (needs `pip install mido python-rtmidi`):
 
         python3 tools/fm1_install.py goa1/build/goa1.fwsc
@@ -90,6 +90,33 @@ Early reports on the FM-1 say a bad flash can leave a unit that needs recovery, 
 4. On first boot, check the screen: the pattern and the CPU readout should be visible, and PLAY should start the
    groove. If starts keep failing, fm1-base's boot guard steps in: safe mode after 2 failed starts, the chip's
    update mode after 4, so you can install something else.
+
+## Going back to the stock firmware
+
+An update runs in two steps, and the FM-1 restarts between them:
+
+1. GOA-1 checks the package and starts the update loader that comes with it. The screen shows UPDATE.
+2. The loader writes the firmware. With M-VAVE's package this is **M-VAVE's loader: the screen is black**, and the FM-1
+   shows up on USB under another name ("USB Composite Device").
+
+**A black screen in step 2 is normal. Do not unplug the FM-1 or close the installer until it says it is done.** Use a
+data cable straight into the computer, and close other programs and browser tabs that use MIDI. Then:
+
+    python3 tools/fm1_install.py FM-1.fwsc        # M-VAVE's package, whatever its file is called
+
+### If it was cut off: black screen, and it stays black
+
+The FM-1 is most likely not broken. It waits in the update loader, also after switching it off and on, until an
+installer finishes the write. Plug it in and ask it:
+
+    python3 tools/fm1_install.py --info
+
+If it answers `ota-FM-1_015  [update loader (update not finished)]`, run the install again **with the same M-VAVE
+package**. The `015` is not a reliable sign of the package's version: firmwares built like GOA-1 give the loader that
+name whichever package they start. Do not install GOA-1 or another firmware at this point; `fm1_install.py` refuses it.
+
+`fm1_rescue` and M-Flasher don't find an FM-1 in this state. They look for the chip's own download mode (USB
+`4c4a:8057`), and the update loader is `4d4a:4155`.
 
 ## Files
 

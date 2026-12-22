@@ -1192,6 +1192,7 @@ int app_stats_quiet(void);
  *                   what Bluetooth should get. Audio interrupt, after each render (Bluetooth audio built). Without it
  *                   Bluetooth takes the output
  *   APP_USB_STATS   (no function) plat_usb_audio_stats is built (the app shows USB audio's counters)
+ *   APP_UPDATE_NOTE {"...", ...}   up to three lines (20 characters) under the UPDATE screen while an update starts
  *   APP_FAULT       void app_fault(const fm1_crash_t *c)   a crash, before the crash screen (c: the record): an app's
  *                   own second core given up; or the crash is on that core (c->sp on its stacks): it stops there
  *   APP_LOG         void app_log(void (*line)(const char *t))   the development readout over USB-MIDI (F0 7D 4C 47 F7,

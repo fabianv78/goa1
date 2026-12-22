@@ -11,6 +11,9 @@
 #define APP_PALETTE 0u                   /* gfx.c PALETTES: 0 green (THEME cycles them: GLO held + PRESET) */
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
 
+/* shown while an update starts: M-VAVE's update loader has a black screen, and an install cut off there waits in it */
+#define APP_UPDATE_NOTE {"SCREEN MAY GO BLACK.", "KEEP USB PLUGGED IN.", "STUCK? INSTALL AGAIN"}
+
 /* the store: the bank (16 grooves and the slot in use) and the panel calibration (the platform's) */
 enum { OBJ_BANK, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}

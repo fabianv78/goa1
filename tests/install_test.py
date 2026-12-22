@@ -372,6 +372,35 @@ def from_open():
     ok(rc == 0 and "FM1_OFFICIAL_OPEN" in out, "--info finds Open on its own port name")
 
 
+def foreign_loader():
+    """a device waiting in the loader of M-VAVE's firmware: only M-VAVE's firmware is written (web/fm1ota.js resume)"""
+    ours, stock_raw = package("FM-1_4700"), package("FM-1_015", marker=False)
+    for loader in ("ota-FM-1_015", "ota-FM-1_016"):
+        dev = FakeFM1(I.logical_image(ours), identity=loader, name="USB Composite Device")
+        rc, out, err = cli([pkgfile("goa.fwsc", ours), "--yes"], dev)
+        ok(rc == 6 and dev.upgrades == 0 and "nothing was written" in err, f"another firmware into {loader}: refused")
+        rc, out, err = cli([pkgfile("goa.fwsc", ours), "--yes", "--force"], dev)
+        ok(rc == 6 and dev.upgrades == 0, "... with --force too")
+    dev = FakeFM1(I.logical_image(stock_raw), identity="ota-FM-1_015", name="USB Composite Device", after_write="FM-1_015")
+    rc, out, err = cli([pkgfile("stock.fwsc", stock_raw), "--yes"], dev)
+    ok(rc == 0 and dev.bad == 0 and dev.upgrades == 1 and I.FAST_HELLO not in dev.sent,
+       "M-VAVE's firmware into its own waiting loader: finished")
+
+    class Cut(FakeFM1):                         # the way back to stock, its loader unplugged during the write, then replugged
+        def boot(self, identity, name):
+            if identity.startswith("ota-"):
+                identity, name, self.unplug_after = "ota-FM-1_015", "USB Composite Device", self.served + 3
+            super().boot(identity, name)
+    dev, p = Cut(I.logical_image(stock_raw), identity="FM-1_4700", name="GOA-1 FM-1", after_write="FM-1_015"), \
+        pkgfile("stock.fwsc", stock_raw)
+    rc, out, err = cli([p, "--yes"], dev)
+    ok(rc == 4 and "same package" in err and "black screen is normal" in err, "back to stock, cut off in the write: says how to finish")
+    dev.unplug_after = None
+    FakeFM1.boot(dev, "ota-FM-1_015", "USB Composite Device")
+    rc, out, err = cli([p, "--yes"], dev)
+    ok(rc == 0 and dev.bad == 0 and "done: the FM-1 runs FM-1_015" in out, "... the same command again finishes it")
+
+
 def against_js():
     clean = ROOT / "template/build/template.fwsc"
     if not shutil.which("node") or not clean.exists():
@@ -391,6 +420,7 @@ wire()
 installs()
 errors()
 from_open()
+foreign_loader()
 against_js()
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"INSTALL TESTS FAILED ({failed})" if failed else "install tests passed")
