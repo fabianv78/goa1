@@ -1,6 +1,7 @@
 # GOA-1's build settings (fm1-base tools/build.py)
 name = "GOA1"                  # names the build's files: goa1/build/goa1.fwsc
-id_prefix = "FM-1_47"          # package identity (each firmware its own): dev FM-1_4700, releases FM-1_47XXYYZZ
+id_prefix = "FM-1_6041"
+fixed_id = true                # Keep the USB and package identity stable across versions.
 usb_manufacturer = "GOA-1"
 usb_product = "GOA-1 FM-1"
 o2 = ["dsp/goa_dsp.c"]         # the sound engine, compiled apart at -O2
