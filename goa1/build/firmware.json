@@ -2,13 +2,18 @@
   "schema": 1,
   "id": "goa1",
   "name": "GOA-1",
+  "author": "fabianv78",
   "license": "MPL-2.0",
   "tagline": "a psychedelic acid groovebox for Goa trance",
   "description": "A Goa trance groovebox: a 303-style acid line with accent and slide, a rolling bass, kick, hats and a ping-pong delay, sixteen grooves to save, a riser and a delay throw for live builds.",
   "tags": ["groovebox", "synth"],
+  "install": "https://github.com/fabianv78/goa1/blob/main/goa1/README.md#before-you-install",
+  "source": "https://github.com/fabianv78/goa1",
+  "screenshot": "docs/img/goa1.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "usb-audio-out", "screen-reader"]
-  }
+  },
+  "credits": "Built on fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita (Hügelton Instruments)."
 }

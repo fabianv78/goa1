@@ -1,4 +1,27 @@
-# fm1-base
+# GOA-1
+
+![GOA-1 playing: the acid line's steps, the four parts and the ACID page](docs/img/goa1.png)
+
+A Goa trance groovebox firmware for the M-VAVE FM-1. Press PLAY and a full groove runs: a punchy kick, a rolling
+16th-note bassline, hats and a clap, and a 303-style acid line with accent, slide and a ping-pong delay. You play it
+live from the panel, with filter sweeps, mutes, a riser and drop, delay throws and key changes, and keep sixteen
+grooves of your own.
+
+- **Controls, installing, and going back to the stock firmware:** [goa1/README.md](goa1/README.md). Read
+  [Before you install](goa1/README.md#before-you-install) first.
+- **Source:** the app is in [`goa1/`](goa1/). Nearly everything else in this repository is the platform it runs on.
+- **Status: early.** It passes its tests in the simulator and has had little testing on real units.
+- **Licence:** MPL-2.0 ([LICENSE](LICENSE)).
+
+**Credit:** GOA-1 is built on [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal, which runs on
+[felucca-bsp](https://github.com/hugelton/felucca-bsp) by Leo Kuroshita (Hügelton Instruments). Everyone whose work is
+in here is named in [CREDITS.md](CREDITS.md). GOA-1 was made with help from Claude.
+
+The rest of this page is fm1-base's own README.
+
+---
+
+## The platform: fm1-base
 
 A base for M-VAVE FM-1 firmware, on [felucca-bsp](https://github.com/hugelton/felucca-bsp): the platform layer
 above the hardware (screen, drawing and fonts, panel, LEDs, audio, MIDI over USB and TRS, storage, the screen reader),

@@ -76,6 +76,9 @@ both, and on macOS the toolchain runs in Docker or podman):
     tools/get_toolchain.sh
     tools/build.py goa1                       # -> goa1/build/goa1.fwsc
 
+Every build identifies as `FM-1_6041`. Builds from before that change identified as `FM-1_4700`; the V15 round-trip test
+on a real FM-1 was done with one of those.
+
 ## Before you install
 
 Early reports on the FM-1 say a bad flash can leave a unit that needs recovery, so go step by step:
@@ -124,7 +127,7 @@ name whichever package they start. Do not install GOA-1 or another firmware at t
 | --- | --- |
 | `dsp/goa_dsp.c`, `dsp/goa_dsp.h` | The sound engine: acid voice, kick, bass, hats, clap, riser, delay, clock, pattern generator |
 | `app.c`, `app.h` | Panel, screen, LEDs, MIDI, the bank of 16 grooves (saved to flash) |
-| `fm1.toml` | Build settings (`id_prefix` FM-1_47: change it if it clashes with another firmware) |
+| `fm1.toml` | Build settings (fixed identity `FM-1_6041` for all builds) |
 | `words.tsv` | Words for fm1-base's screen reader |
 | `tests/basic.txt`, `tests/demo.txt` | Host simulator scripts |
 

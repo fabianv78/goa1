@@ -82,6 +82,7 @@ Licensing: fm1-base files are MPL-2.0; don't bring in GPL code (`link/`, Ableton
 is off here). See `LICENSING.md`.
 
 `build/` is in `.gitignore`, but `goa1/build/` was committed, so builds show up as changes in `git status`.
-The committed `goa1.fwsc` was tested on
-one FM-1 (2026-12-22): installed over stock V15, played, and put back to V15 with `tools/fm1_install.py`. The other
-files in `goa1/build/` are from an earlier build.
+Every GOA-1 build identifies as `FM-1_6041` (`fixed_id` in `goa1/fm1.toml`); builds before that were `FM-1_4700`. One of
+those was tested on one FM-1 (2026-12-22): installed over stock V15, played, and put back to V15 with
+`tools/fm1_install.py`. The 0.1 release package (`goa1-0.1.fwsc`, `FM-1_6041`) was installed over that build the same day;
+it plays and keeps saved grooves. The committed `goa1.fwsc` is a dev build of the same source.

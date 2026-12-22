@@ -1,6 +1,7 @@
 # GOA-1's build settings (fm1-base tools/build.py)
 name = "GOA1"                  # names the build's files: goa1/build/goa1.fwsc
-id_prefix = "FM-1_47"          # package identity (each firmware its own): dev FM-1_4700, releases FM-1_47XXYYZZ
+id_prefix = "FM-1_6041"        # package identity (each firmware its own), used as it is: see fixed_id
+fixed_id = true                # Keep the USB and package identity stable across versions.
 usb_manufacturer = "GOA-1"
 usb_product = "GOA-1 FM-1"
 o2 = ["dsp/goa_dsp.c"]         # the sound engine, compiled apart at -O2
@@ -10,3 +11,8 @@ tagline = "a psychedelic acid groovebox for Goa trance"
 licence = "MPL-2.0"
 description = "A Goa trance groovebox: a 303-style acid line with accent and slide, a rolling bass, kick, hats and a ping-pong delay, sixteen grooves to save, a riser and a delay throw for live builds."
 tags = ["groovebox", "synth"]
+author = "fabianv78"
+repo = "https://github.com/fabianv78/goa1"
+install = "https://github.com/fabianv78/goa1/blob/main/goa1/README.md#before-you-install"
+screenshot = "docs/img/goa1.png"   # for the hubs' cards: from the simulator (goa1/tests/basic.txt, playing.png)
+credits = "Built on fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita (Hügelton Instruments)."
