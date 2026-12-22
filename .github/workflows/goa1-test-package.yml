@@ -1,0 +1,42 @@
+name: GOA-1 hardware test package
+on:
+  push:
+    branches: [goa1-fixed-id-6041]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive                 # felucca-bsp
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d   # v10.4.0
+
+      - name: Python packages (uv.lock, hash-checked)
+        run: uv sync --frozen --group extras
+
+
+      - run: tools/setup_toolchain.sh --only jieli,ac79-sdk
+      - name: Build from source and verify package markers
+        run: |
+          rm -f goa1/build/goa1.fwsc
+          .venv/bin/python tools/build.py goa1
+          python3 - <<'PY'
+          from pathlib import Path
+          raw = Path("goa1/build/goa1.fwsc").read_bytes()
+          product = "".join(chr((m-i-1) & 255) for i in range(20) if (m := raw[i*48+47]) != 125)
+          if product != "FM-1_6041" or b"FELUCCA-LOADER-1" not in raw:
+              raise SystemExit(f"Unexpected identity or missing loader: {product}")
+          print(product)
+          PY
+          sha256sum goa1/build/goa1.fwsc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GOA-1-FM-1_6041-test
+          path: goa1/build/goa1.fwsc
+          if-no-files-found: error
