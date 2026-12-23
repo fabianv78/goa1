@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MPL-2.0
+# Known vulnerabilities accepted in the Python packages (uv.lock), for tools/osv_scan.sh --config. Every entry expires:
+# after ignoreUntil the scan fails again, so each is re-checked (update the pin first, and delete the entry once fixed).
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-22
+reason = "pillow 13.0.0 (CVE-2026-137940: ImageMath INT32_MIN / -1 crashes the process): no fixed release yet (published 2026-12-22); only tools/gen_font.py uses Pillow, at build time, without ImageMath or untrusted images"
