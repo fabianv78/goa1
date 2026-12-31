@@ -1,0 +1,177 @@
+# The step sequencer, LEAD and PERC, and Bluetooth MIDI
+wait 1500
+expect on 63
+# EDIT opens on the acid; SELECT walks KICK BASS HATS PERC ACID LEAD
+tap EDIT
+wait 40
+expect edit 1
+expect trk 3
+turn SELECT 1
+wait 40
+expect trk 4
+shot edit_lead.png
+# keys play the lead's notes in and step on; REC makes a rest
+expect cursor 0
+tapkey 11
+wait 40
+expect cursor 1
+turn K1 -1
+wait 40
+expect cursor 0
+expect step 0
+tap REC
+wait 40
+expect step 100
+tap REC
+wait 40
+expect step 0
+# on to KICK: the white keys are the steps
+turn SELECT 1
+wait 40
+expect trk 0
+tapkey w1
+wait 40
+expect cursor 1
+expect step 1
+turn K3 1
+wait 40
+expect step 9
+tapkey w1
+wait 40
+expect step 0
+tapkey w15
+wait 40
+expect cursor 15
+expect step 1
+# black keys do nothing here
+tapkey b0
+wait 40
+expect cursor 15
+# BASS: the style's steps until one is changed, then its own (SEQ)
+turn SELECT 1
+wait 40
+expect trk 1
+expect bass 0
+expect step 1
+turn K2 3
+wait 40
+expect bass 3
+expect step 4
+turn K1 -1
+wait 40
+expect step 1
+# HATS, then PERC with a new pattern
+turn SELECT 1
+wait 40
+expect trk 2
+tapkey w4
+wait 40
+expect step 0
+turn K2 4
+wait 40
+expect step 4
+shot edit_hats.png
+turn SELECT 1
+wait 40
+expect trk 5
+tap SEQ
+wait 40
+tap ARP
+wait 40
+tapkey w0
+wait 1200
+leds
+tap PLAY
+wait 1700
+shot edit_perc.png
+tap PLAY
+wait 60
+# saved, they come back (EDIT left first: a simulator reboot keeps RAM)
+tap EDIT
+wait 40
+tap SAVE
+wait 60
+expect dirty 0
+reboot
+wait 1500
+expect bass 3
+expect dirty 0
+tap EDIT
+wait 40
+turn SELECT 2
+wait 40
+expect trk 0
+turn K1 -1
+wait 40
+expect cursor 15
+expect step 1
+tap HOME
+wait 40
+expect edit 0
+# GLO + LFO / ENV: LEAD and PERC; no delay throw meanwhile
+press GLO
+wait 40
+expect throw 1
+tap LFO
+wait 40
+expect on 47
+expect throw 0
+tap ENV
+wait 40
+expect on 15
+release GLO
+wait 40
+tap LFO
+wait 40
+expect on 7
+press GLO
+wait 40
+tap LFO
+wait 40
+tap ENV
+wait 40
+release GLO
+wait 40
+tap LFO
+wait 40
+expect on 63
+wait 1200
+turn SELECT 3
+wait 40
+expect page 3
+shot lead.png
+# Bluetooth MIDI: the notes and the clock go out, a note in sets the root, start / stop work
+ble connect
+wait 100
+out
+tap PLAY
+wait 60
+expect_out BLE FA 00 00
+expect_out USB FA 00 00
+midi BLE 90 2A 64
+wait 40
+expect root 42
+wait 1200
+shot bluetooth.png
+midi BLE FC 00 00
+wait 60
+expect playing 0
+# GLO + HOME: off, and it stays off over a restart; the page stays
+press GLO
+wait 40
+tap HOME
+wait 60
+release GLO
+wait 40
+expect ble_off 1
+expect page 3
+reboot
+wait 1500
+expect ble_off 1
+press GLO
+wait 40
+tap HOME
+wait 60
+release GLO
+wait 40
+expect ble_off 0

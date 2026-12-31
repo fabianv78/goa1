@@ -51,7 +51,8 @@ app's half of the contract: configuration macros, the store map, and the callbac
 - **Unity build:** `device/unity.c` (or `host/plat_host.c`) includes the platform and then `app.c` as one compilation
   unit at -Os, so `app.c` uses `gfx.c` and `announce.c` functions directly. Files listed under `o2` in `fm1.toml`
   (`dsp/goa_dsp.c`) are compiled separately at -O2; new DSP files must be added there.
-- **`fm1.toml`** selects optional platform parts (Bluetooth, WiFi, second core, USB audio...). The keys are documented
+- **`fm1.toml`** selects optional platform parts (Bluetooth, WiFi, second core, USB audio...).
+  GOA-1 has Bluetooth MIDI on fm1-base's own stack (`ble_stack = "own"`). The keys are documented
   in the docstring of `tools/build.py`, the parts in `README.md`'s "Optional parts" table.
 - **Contexts:** `app_render` runs in the audio interrupt (256-frame blocks), and also drains MIDI in, handing notes and
   transport to the UI through volatile flags. `app_frame` (about 60 Hz) and `app_input_only` run in the main loop.
@@ -60,11 +61,14 @@ app's half of the contract: configuration macros, the store map, and the callbac
 
 - `cur` (`scene_t`) is the groove being edited and `bank` is what is saved; `dirty` says they differ. `apply()` copies
   `cur` into the global `goa` (`goa_t`), the engine's parameters: the UI writes them as single stores and the render
-  reads them once a block. The pattern is copied under `plat_lock` with `goa_set_pattern`.
+  reads them once a block. The patterns are copied under `plat_lock` with `goa_set_patterns`.
+- Parts are `TR_*` (saved as bits: add at the end). ACID and LEAD are lines of notes (`goa_step_t`); KICK, BASS, HATS and
+  PERC are lanes of bytes (`LN_*`, `DS_*`). The bass plays its style's steps unless the style is `BASS_SEQ`.
 - Controls are table-driven: a new one needs an entry in the `C_*` enum, `CTL`, a page in `PAGE_CTL`, `apply()`, and a
   default in `scene_factory`.
 - The bank is stored raw as `OBJ_BANK`. Changing the size of `scene_t` or `NCTL` makes `bank_load` discard users' saved
-  grooves for the factory ones; a same-size layout change needs a new `BANK_MAGIC`. Loaded values are clamped in
+  grooves for the factory ones unless it converts them, as `bank_from_v1` does for 0.1's bank ("GOA1"); any layout
+  change needs a new `BANK_MAGIC`. Loaded values are clamped in
   `scene_check`.
 - The screen is redrawn in bands (`ui.r_head`, `r_pat`, `r_trk`, `r_page`): set the flag rather than drawing directly.
 - New on-screen abbreviations need a spoken form in `goa1/words.tsv` for the screen reader.
@@ -85,4 +89,6 @@ is off here). See `LICENSING.md`.
 Every GOA-1 build identifies as `FM-1_6041` (`fixed_id` in `goa1/fm1.toml`); builds before that were `FM-1_4700`. One of
 those was tested on one FM-1 (2026-12-22): installed over stock V15, played, and put back to V15 with
 `tools/fm1_install.py`. The 0.1 release package (`goa1-0.1.fwsc`, `FM-1_6041`) was installed over that build the same day;
-it plays and keeps saved grooves. The committed `goa1.fwsc` is a dev build of the same source.
+it plays and keeps saved grooves. The committed `goa1.fwsc` is a newer dev build (sequencer, LEAD, PERC,
+Bluetooth MIDI), installed over 0.1 on the same FM-1 on 2026-12-31: at most 33 % CPU, no dropouts in short runs, MIDI
+both ways over Bluetooth with a Linux computer.

@@ -1,7 +1,7 @@
 {
- "flash": 97120,
- "ram": 26500,
+ "flash": 149056,
+ "ram": 38652,
  "pool": 200456,
- "ramtext": 3408,
+ "ramtext": 3752,
  "app_slot": 581564
 }

@@ -2,7 +2,8 @@
 
 A Goa trance groovebox firmware for the M-VAVE FM-1. Press PLAY and a full Goa groove runs: a punchy kick, the
 rolling 16th bassline between the kicks, hats with an open off-beat and a clap, and a 303-style acid line with
-accent, slide and a ping-pong delay. You play it live from the panel with filter sweeps, mutes, a riser, delay throws
+accent, slide and a ping-pong delay, with percussion and a plucked lead on top. Every part has its own 16 steps to edit,
+and MIDI goes over USB and Bluetooth. You play it live from the panel with filter sweeps, mutes, a riser, delay throws
 and key changes.
 
 Built on [fm1-base](https://github.com/charlesvestal/fm1-base), which runs on
@@ -18,6 +19,7 @@ Built on [fm1-base](https://github.com/charlesvestal/fm1-base), which runs on
 | --- | --- |
 | **PLAY** | Start / stop (green LED blinks on the beat) |
 | **FX / SEL / ENV / LFO** | KICK / BASS / HATS / ACID on or off (lit = playing) |
+| **GLO + ENV / LFO** | PERC / LEAD on or off |
 | **SEQ** | A new acid line (generated in the groove's scale) |
 | **ARP** | Mutate: changes 2 or 3 steps of the line |
 | **REC** (hold) | BUILD: a noise riser, and the acid opens up over about 8 s. Let go for the drop |
@@ -27,10 +29,11 @@ Built on [fm1-base](https://github.com/charlesvestal/fm1-base), which runs on
 | **ALGO** | Tempo, 100–180 BPM |
 | **PRESET** | Groove 1–16. While playing, the switch happens at the next bar |
 | **GLO + PRESET** | Screen colour theme |
-| **SELECT** | Page: ACID, TONE, SPACE, MIX, GROOVE |
+| **GLO + HOME** | Bluetooth on or off (remembered) |
+| **SELECT** | Page: ACID, TONE, SPACE, LEAD, MIX, GROOVE. In EDIT: the part |
 | **K1–K4** | The four controls of the page (below) |
 | **SAVE** | Store the groove in its slot (lit when there are unsaved changes) |
-| **EDIT** | Step edit (below) |
+| **EDIT** | The step sequencer (below) |
 | **HOME** | Back to the ACID page, and out of EDIT |
 | **MASTER** | Volume |
 
@@ -39,18 +42,44 @@ Built on [fm1-base](https://github.com/charlesvestal/fm1-base), which runs on
 | ACID | Cutoff | Resonance | Env mod | Decay |
 | TONE | Accent | Drive | Slide time | Wave (saw / square) |
 | SPACE | Delay level | Feedback | Delay time (1/16, 1/8, 3/16, 1/4) | Psy LFO (slow cutoff sweep over 2 bars) |
+| LEAD | Lead level | Bright (the filter) | Decay | Perc level |
 | MIX | Kick | Bass | Hats | Acid |
-| GROOVE | Scale | Length (4–16: the acid loops against the drums' 16) | Bass style (ROLL, GALLOP, OFFBEAT) | Wild (how far new lines wander) |
+| GROOVE | Scale | Length (4–16: the acid loops against the drums' 16) | Bass style (ROLL, GALLOP, OFFBEAT, or SEQ: its own steps) | Wild (how far new lines wander) |
 
 Scales: Phrygian, Phrygian dominant, harmonic minor, Hungarian minor, double harmonic, natural minor. A line is stored
 as scale degrees, so changing the scale re-colours the same line.
 
-**Step edit (EDIT):** K1 picks the step, K2 changes its note, K3 turns accent on or off, K4 turns slide on or off.
-Playing a key writes that note into the step and moves to the next one. A tap on REC turns the step into a rest, or
-back into a note.
+### The step sequencer (EDIT)
 
-**MIDI (USB):** sends MIDI clock, start / stop, and the acid's notes on channel 1, so you can record the line or sync a
-DAW to the FM-1. Received start / stop runs the transport, and a received note sets the root.
+Each part has 16 steps. Press **EDIT**, then turn **SELECT** to pick the part: KICK, BASS, HATS, PERC, ACID or LEAD.
+
+| Control | ACID, LEAD | KICK, BASS, HATS, PERC |
+| --- | --- | --- |
+| **K1** | Step | Step |
+| **K2** | Note | Sound (below) |
+| **K3** | Accent on / off | Accent on / off |
+| **K4** | Slide on / off | – |
+| **Keys** | Write the note and go to the next step | The 16 white keys are the 16 steps: on / off |
+| **REC** (tap) | Rest / note | Step on / off |
+| **SEQ / ARP** | New line / mutate it | New pattern / mutate it |
+
+| Part | Sounds |
+| --- | --- |
+| BASS | ROOT, 2ND, 5TH, OCT (in the groove's scale) |
+| HATS | CLOSED, OPEN, CLAP, CL+CP (closed and clap) |
+| PERC | LOW, MID, HIGH, ZAP |
+
+The bass follows its style (GROOVE page) until you change one of its steps. It then switches to SEQ and plays its own
+steps, starting from the style's. If you go back to a style and change a step there, that style's steps replace yours. SAVE stores all of it with the groove.
+
+### MIDI over USB and Bluetooth
+
+GOA-1 sends MIDI clock, start / stop, the acid's notes on channel 1 and the lead's on channel 2, so you can record the
+lines or sync a DAW to the FM-1. Received start / stop runs the transport, and a received note sets the root.
+
+Bluetooth is Bluetooth MIDI with a computer, phone or tablet, not audio to headphones or speakers. It is on by default:
+connect from the other side's Bluetooth MIDI settings or music app. **BT** under the pattern is grey while it waits and
+lit while connected. GLO + HOME turns it off.
 
 The screen shows **CPU n%** under the pattern: the audio load. If it ever shows **X** followed by a number, the audio
 had dropouts. Please report it.
@@ -107,6 +136,12 @@ Early reports on the FM-1 say a bad flash can leave a unit that needs recovery, 
    groove. If starts keep failing, fm1-base's boot guard steps in: safe mode after 2 failed starts, the chip's
    update mode after 4, so you can install something else.
 
+### Updating from 0.1
+
+Your saved grooves are kept and sound the same: LEAD and PERC are there but off (GLO + LFO, GLO + ENV). Once a groove is
+saved, or Bluetooth is switched on or off, the bank is in the new format. GOA-1 0.1 can't read that and would start with
+the factory grooves again.
+
 ## Going back to the stock firmware
 
 An update runs in two steps, and the FM-1 restarts between them:
@@ -138,11 +173,11 @@ name whichever package they start. Do not install GOA-1 or another firmware at t
 
 | File | What |
 | --- | --- |
-| `dsp/goa_dsp.c`, `dsp/goa_dsp.h` | The sound engine: acid voice, kick, bass, hats, clap, riser, delay, clock, pattern generator |
+| `dsp/goa_dsp.c`, `dsp/goa_dsp.h` | The sound engine: acid voice, lead, kick, bass, hats, clap, percussion, riser, delay, clock, pattern generator |
 | `app.c`, `app.h` | Panel, screen, LEDs, MIDI, the bank of 16 grooves (saved to flash) |
 | `fm1.toml` | Build settings (fixed identity `FM-1_6041` for all builds) |
 | `words.tsv` | Words for fm1-base's screen reader |
-| `tests/basic.txt`, `tests/demo.txt` | Host simulator scripts |
+| `tests/*.txt` | Host simulator scripts |
 
 ## Licence
 

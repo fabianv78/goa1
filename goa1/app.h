@@ -14,9 +14,12 @@
 /* shown while an update starts: M-VAVE's update loader has a black screen, and an install cut off there waits in it */
 #define APP_UPDATE_NOTE {"SCREEN MAY GO BLACK.", "KEEP USB PLUGGED IN.", "STUCK? INSTALL AGAIN"}
 
-/* the store: the bank (16 grooves and the slot in use) and the panel calibration (the platform's) */
-enum { OBJ_BANK, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
+/* the store: the bank (16 grooves and the slot in use), the panel calibration and Bluetooth's address and pairing
+ * (the platform's) */
+enum { OBJ_BANK, OBJ_PANEL, OBJ_BLE, OBJ_NOBJ };
+#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u}
+#define APP_BLE_AT_BOOT (!goa_ble_off())  /* Bluetooth at power-on: as the player left it (GLO + HOME) */
+int goa_ble_off(void);
 
 /* the contract: the platform calls these */
 void app_init(void);                     /* boot: the engine, then the saved bank (or the factory grooves) */
